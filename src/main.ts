@@ -1,15 +1,25 @@
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
-import * as express from 'express';
+import express = require('express');
 import { AppModule } from './app.module';
 
 const expressServer = express();
 let cachedApp: any;
 
-// Inicializa e reutiliza a instância NestJS entre invocações serverless na Vercel
+// Rota simples na raiz para confirmar que a API está online ao abrir no navegador
+expressServer.get('/', (_req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'MANGAiBA API',
+    endpoints: ['/api/v1/matches'],
+  });
+});
+
 async function createNestServer(instance: express.Express) {
   if (!cachedApp) {
-    const app = await NestFactory.create(AppModule, new ExpressAdapter(instance));
+    const app = await NestFactory.create(AppModule, new ExpressAdapter(instance), {
+      logger: ['error', 'warn', 'log'],
+    });
     app.enableCors();
     app.setGlobalPrefix('api/v1');
     await app.init();
@@ -18,7 +28,6 @@ async function createNestServer(instance: express.Express) {
   return cachedApp;
 }
 
-// Execução local (npm run start / start:dev)
 if (!process.env.VERCEL) {
   createNestServer(expressServer).then(() => {
     const port = Number(process.env.PORT) || 3000;
@@ -28,7 +37,6 @@ if (!process.env.VERCEL) {
   });
 }
 
-// Handler exportado para execução serverless na Vercel
 export default async function handler(req: any, res: any) {
   await createNestServer(expressServer);
   expressServer(req, res);
