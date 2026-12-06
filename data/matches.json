@@ -1,0 +1,106 @@
+[
+  {
+    "id": "1",
+    "playerNickname": "MangoMaster",
+    "matchDate": "2026-12-06 08:30",
+    "score": 800,
+    "durationSeconds": 60,
+    "isNewRecord": true
+  },
+  {
+    "id": "2",
+    "playerNickname": "SlingShotPro",
+    "matchDate": "2026-12-06 08:40",
+    "score": 575,
+    "durationSeconds": 60,
+    "isNewRecord": false
+  },
+  {
+    "id": "1796559784969",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 09:23",
+    "score": 375,
+    "durationSeconds": 60,
+    "isNewRecord": true
+  },
+  {
+    "id": "1796559849227",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 09:24",
+    "score": 1275,
+    "durationSeconds": 60,
+    "isNewRecord": true
+  },
+  {
+    "id": "1796560475734",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 09:34",
+    "score": 1075,
+    "durationSeconds": 60,
+    "isNewRecord": false
+  },
+  {
+    "id": "1796560542175",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 09:35",
+    "score": 1375,
+    "durationSeconds": 60,
+    "isNewRecord": true
+  },
+  {
+    "id": "1796560840709",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 09:40",
+    "score": 0,
+    "durationSeconds": 60,
+    "isNewRecord": false
+  },
+  {
+    "id": "1796561498028",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 09:51",
+    "score": 600,
+    "durationSeconds": 18,
+    "isNewRecord": false
+  },
+  {
+    "id": "1796561648860",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 09:54",
+    "score": 800,
+    "durationSeconds": 53,
+    "isNewRecord": false
+  },
+  {
+    "id": "1796561917096",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 09:58",
+    "score": 400,
+    "durationSeconds": 28,
+    "isNewRecord": false
+  },
+  {
+    "id": "1796562303432",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 10:05",
+    "score": 1450,
+    "durationSeconds": 72,
+    "isNewRecord": true
+  },
+  {
+    "id": "1796562381374",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 10:06",
+    "score": 1225,
+    "durationSeconds": 65,
+    "isNewRecord": false
+  },
+  {
+    "id": "1796562419914",
+    "playerNickname": "Denis",
+    "matchDate": "2026-12-06 10:06",
+    "score": 775,
+    "durationSeconds": 32,
+    "isNewRecord": false
+  }
+]

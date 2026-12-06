@@ -1,80 +1,91 @@
-import { Injectable } from '@nestjs/common';
-import * as fs from 'fs';
-import * as path from 'path';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { MatchRecordDto } from './match-record.dto';
 
-// Serviço responsável por armazenar e consultar partidas em arquivo JSON local (com fallback em memória)
+// Serviço responsável por persistir e consultar partidas no Supabase PostgreSQL
 @Injectable()
 export class MatchesService {
-  private readonly dataFilePath = path.join(process.cwd(), 'data', 'matches.json');
-  private inMemoryMatches: MatchRecordDto[] = [];
+  private readonly supabaseUrl = process.env.SUPABASE_URL;
+  private readonly supabaseKey = process.env.SUPABASE_KEY;
 
-  constructor() {
-    this.loadFromDisk();
-  }
-
-  private loadFromDisk(): void {
-    try {
-      if (fs.existsSync(this.dataFilePath)) {
-        const raw = fs.readFileSync(this.dataFilePath, 'utf-8');
-        this.inMemoryMatches = JSON.parse(raw);
-      } else {
-        // Seed inicial para facilitar testes da tela de Histórico no Android
-        this.inMemoryMatches = [
-          {
-            id: '1',
-            playerNickname: 'MangoMaster',
-            matchDate: '2026-12-06 08:30',
-            score: 800,
-            durationSeconds: 60,
-            isNewRecord: true,
-          },
-          {
-            id: '2',
-            playerNickname: 'SlingShotPro',
-            matchDate: '2026-12-06 08:40',
-            score: 575,
-            durationSeconds: 60,
-            isNewRecord: false,
-          },
-        ];
-        this.saveToDisk();
-      }
-    } catch {
-      // Em ambientes serverless read-only (como Vercel), mantém em memória sem falhar
+  private validateConfig(): void {
+    if (!this.supabaseUrl || !this.supabaseKey) {
+      throw new InternalServerErrorException(
+        'Missing SUPABASE_URL or SUPABASE_KEY environment variables.',
+      );
     }
   }
 
-  private saveToDisk(): void {
-    try {
-      const dir = path.dirname(this.dataFilePath);
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
-      }
-      fs.writeFileSync(this.dataFilePath, JSON.stringify(this.inMemoryMatches, null, 2), 'utf-8');
-    } catch {
-      // Ignora erro de escrita em ambiente read-only
-    }
+  private getHeaders() {
+    return {
+      'Content-Type': 'application/json',
+      apikey: this.supabaseKey || '',
+      Authorization: `Bearer ${this.supabaseKey || ''}`,
+    };
   }
 
-  // Registra uma nova partida recebida via POST
-  createMatch(dto: MatchRecordDto): MatchRecordDto {
-    const newRecord: MatchRecordDto = {
-      id: String(Date.now()),
-      playerNickname: dto.playerNickname || 'Player1',
-      matchDate: dto.matchDate || new Date().toISOString(),
+  // Retorna todas as partidas registradas no Supabase em formato JSON
+  async findAllMatches(): Promise<MatchRecordDto[]> {
+    this.validateConfig();
+
+    const endpoint = `${this.supabaseUrl}/rest/v1/matches?select=*&order=id.desc`;
+    const response = await fetch(endpoint, {
+      method: 'GET',
+      headers: this.getHeaders(),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new InternalServerErrorException(`Supabase GET error: ${errorText}`);
+    }
+
+    const rows = await response.json();
+    return rows.map((row: any) => ({
+      id: String(row.id),
+      playerNickname: row.player_nickname,
+      matchDate: row.match_date,
+      score: Number(row.score),
+      durationSeconds: Number(row.duration_seconds),
+      isNewRecord: Boolean(row.is_new_record),
+    }));
+  }
+
+  // Registra uma nova partida enviada pelo app Android via POST
+  async createMatch(dto: MatchRecordDto): Promise<MatchRecordDto> {
+    this.validateConfig();
+
+    const endpoint = `${this.supabaseUrl}/rest/v1/matches`;
+    const payload = {
+      player_nickname: dto.playerNickname || 'Player1',
+      match_date: dto.matchDate || new Date().toISOString(),
       score: Number(dto.score) || 0,
-      durationSeconds: Number(dto.durationSeconds) || 60,
-      isNewRecord: Boolean(dto.isNewRecord),
+      duration_seconds: Number(dto.durationSeconds) || 60,
+      is_new_record: Boolean(dto.isNewRecord),
     };
 
-    this.inMemoryMatches.push(newRecord);
-    this.saveToDisk();
-    return newRecord;
-  }
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        ...this.getHeaders(),
+        Prefer: 'return=representation',
+      },
+      body: JSON.stringify(payload),
+    });
 
-  // Retorna todas as partidas armazenadas para consulta via GET
-  findAllMatches(): MatchRecordDto[] {
-    return this.inMemoryMatches;
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new InternalServerErrorException(`Supabase POST error: ${errorText}`);
+    }
+
+    const inserted = await response.json();
+    const created = Array.isArray(inserted) ? inserted[0] : inserted;
+
+    return {
+      id: String(created.id),
+      playerNickname: created.player_nickname,
+      matchDate: created.match_date,
+      score: Number(created.score),
+      durationSeconds: Number(created.duration_seconds),
+      isNewRecord: Boolean(created.is_new_record),
+    };
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "mangaiba-server",
   "version": "1.0.0",
-  "description": "NestJS WebService for MANGAiBA Android Game",
+  "description": "NestJS Serverless WebService with Supabase PostgreSQL for MANGAiBA Android Game",
   "private": true,
   "scripts": {
     "build": "nest build",
@@ -13,6 +13,8 @@
     "@nestjs/common": "^10.3.0",
     "@nestjs/core": "^10.3.0",
     "@nestjs/platform-express": "^10.3.0",
+    "dotenv": "^18.0.10",
+    "express": "^4.18.2",
     "reflect-metadata": "^0.2.1",
     "rxjs": "^7.8.1"
   },
